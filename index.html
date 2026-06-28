@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор спроможності НЦ — БЗВП для іноземців</title>
+<style>
+  :root{
+    --purple:#534AB7;--purple-l:#EEEDFE;--purple-d:#3C3489;
+    --teal:#0F6E56;--teal-l:#E1F5EE;--teal-d:#085041;
+    --amber:#BA7517;--amber-l:#FAEEDA;--amber-d:#854F0B;
+    --blue:#185FA5;--blue-l:#E6F1FB;--blue-d:#0C447C;
+    --red:#A32D2D;--red-l:#FCEBEB;
+    --green:#3B6D11;--green-l:#EAF3DE;
+    --gray:#444441;--gray-l:#F1EFE8;--gray-m:#888780;
+    --text:#2C2C2A;--text-s:#5F5E5A;--border:rgba(0,0,0,0.12);--radius:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,sans-serif;font-size:14px;color:var(--text);background:#f5f4f0;}
+  .cover{background:var(--purple-d);color:#fff;padding:48px 40px 40px;}
+  .cover-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.6;margin-bottom:8px;}
+  .cover h1{font-size:27px;font-weight:700;line-height:1.25;margin-bottom:12px;}
+  .cover h2{font-size:16px;font-weight:400;opacity:.8;margin-bottom:28px;}
+  .cover-meta{display:flex;gap:32px;flex-wrap:wrap;}
+  .cover-meta-item span{display:block;font-size:11px;opacity:.5;text-transform:uppercase;letter-spacing:1px;}
+  .cover-meta-item strong{font-size:15px;}
+  .version-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:20px;font-size:12px;margin-top:24px;}
+  .nav{background:#fff;border-bottom:1px solid var(--border);padding:0 16px;display:flex;gap:2px;flex-wrap:wrap;position:sticky;top:0;z-index:100;}
+  .nav-btn{padding:10px 12px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--gray);border-bottom:3px solid transparent;transition:all .2s;}
+  .nav-btn:hover{color:var(--purple);}.nav-btn.active{color:var(--purple);border-bottom-color:var(--purple);}
+  .section{display:none;padding:24px 20px;max-width:980px;margin:0 auto;}.section.active{display:block;}
+  .sec-header{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:var(--radius);margin-bottom:20px;}
+  .sec-header-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .sec-header h2{font-size:18px;font-weight:700;}.sec-header p{font-size:12px;margin-top:3px;opacity:.8;}
+  .header-purple{background:var(--purple-l);}.header-purple .sec-header-icon{background:var(--purple);color:#fff;}.header-purple h2{color:var(--purple-d);}
+  .header-teal{background:var(--teal-l);}.header-teal .sec-header-icon{background:var(--teal);color:#fff;}.header-teal h2{color:var(--teal-d);}
+  .header-amber{background:var(--amber-l);}.header-amber .sec-header-icon{background:var(--amber);color:#fff;}.header-amber h2{color:var(--amber-d);}
+  .header-blue{background:var(--blue-l);}.header-blue .sec-header-icon{background:var(--blue);color:#fff;}.header-blue h2{color:var(--blue-d);}
+  .subsec{background:#fff;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:16px;overflow:hidden;}
+  .subsec.crit{border:2px solid var(--red);}
+  .subsec-header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+  .subsec-header:hover{background:var(--gray-l);}
+  .subsec-title{font-weight:600;font-size:13px;}
+  .subsec-meta{display:flex;align-items:center;gap:12px;}
+  .subsec-score{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;white-space:nowrap;}
+  .subsec-toggle{font-size:14px;transition:transform .2s;}.subsec-toggle.open{transform:rotate(180deg);}
+  .subsec-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border);}.subsec-body.open{display:block;}
+  .desc{font-size:12px;color:var(--text-s);line-height:1.5;padding:10px 0 4px;}
+  .checklist{width:100%;border-collapse:collapse;margin-top:10px;}
+  .checklist thead tr{background:var(--gray-l);}
+  .checklist th{padding:7px 10px;text-align:left;font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+  .checklist th.pts{text-align:center;width:54px;}.checklist th.qty{text-align:center;width:120px;}.checklist th.chk{width:32px;text-align:center;}
+  .checklist td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:top;}
+  .checklist td.pts{text-align:center;font-weight:600;color:var(--gray-m);}.checklist td.qty{text-align:center;color:var(--text-s);font-size:11px;}.checklist td.chk{text-align:center;}
+  .checklist tr:last-child td{border-bottom:none;}
+  .checklist tr.checked td{background:var(--teal-l);}.checklist tr.checked td.pts{color:var(--teal);}
+  .checklist input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--teal);}
+  .note-field{font-size:11px;color:var(--text-s);font-style:italic;margin-top:2px;}
+  .input-panel{background:var(--blue-l);border:1px solid var(--blue);border-radius:var(--radius);padding:14px 16px;margin:14px 0;}
+  .input-panel h4{font-size:12px;font-weight:700;color:var(--blue-d);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+  .input-table{width:100%;border-collapse:collapse;}
+  .input-table th{font-size:11px;font-weight:600;color:var(--blue-d);text-align:left;padding:5px 8px;border-bottom:1px solid var(--blue);}
+  .input-table th.c{text-align:center;}
+  .input-table td{padding:5px 8px;font-size:12px;border-bottom:1px solid rgba(0,0,0,.06);}
+  .input-table td.c{text-align:center;}
+  .input-table input[type=number]{width:72px;border:1px solid var(--blue);border-radius:4px;padding:4px 6px;font-size:13px;text-align:center;background:#fff;}
+  .input-row-inline{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
+  .input-field{display:flex;flex-direction:column;gap:4px;}
+  .input-field label{font-size:11px;font-weight:600;color:var(--blue-d);}
+  .input-field input,.input-field select{border:1px solid var(--blue);border-radius:4px;padding:5px 8px;font-size:13px;background:#fff;}
+  .unit-readout{background:#fff;border:1px dashed var(--blue);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:12px;color:var(--blue-d);}
+  .unit-readout strong{font-size:14px;}
+  .status-line{padding:8px 12px;border-radius:6px;font-size:12px;font-weight:600;margin-top:10px;}
+  .status-not{background:var(--red-l);color:var(--red);}.status-lim{background:var(--amber-l);color:var(--amber-d);}.status-ok{background:var(--green-l);color:var(--green);}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:24px;}
+  .summary-card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:16px;}
+  .summary-card h3{font-size:13px;font-weight:600;margin-bottom:10px;}
+  .summary-bar{height:8px;border-radius:4px;background:var(--gray-l);margin:6px 0 4px;}
+  .summary-bar-fill{height:100%;border-radius:4px;transition:width .5s;}
+  .summary-pct{font-size:11px;color:var(--text-s);}
+  .capacity-hero{border-radius:var(--radius);padding:28px 24px;margin-bottom:20px;text-align:center;border:2px solid;}
+  .capacity-hero .cap-label{font-size:13px;text-transform:uppercase;letter-spacing:1px;opacity:.75;}
+  .capacity-hero .cap-number{font-size:64px;font-weight:700;line-height:1;margin:10px 0;}
+  .capacity-hero .cap-unit{font-size:15px;opacity:.8;}
+  .capacity-hero .cap-units-eq{font-size:13px;opacity:.7;margin-top:6px;}
+  .cap-hero-capable{background:var(--green-l);color:var(--green);border-color:var(--green);}
+  .cap-hero-limited{background:var(--amber-l);color:var(--amber-d);border-color:var(--amber);}
+  .cap-hero-not{background:var(--red-l);color:var(--red);border-color:var(--red);}
+  .lang-breakdown{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px;}
+  .lang-chip{background:rgba(255,255,255,.6);border-radius:8px;padding:10px 18px;min-width:90px;}
+  .lang-chip .lc-flag{font-size:18px;}.lang-chip .lc-num{font-size:26px;font-weight:700;line-height:1;margin:4px 0;}.lang-chip .lc-lbl{font-size:11px;opacity:.7;}
+  .bottleneck-box{background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:16px;margin-bottom:20px;}
+  .bottleneck-box h3{font-size:14px;font-weight:700;margin-bottom:12px;}
+  .constraint-table{width:100%;border-collapse:collapse;}
+  .constraint-table th{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);}
+  .constraint-table th.c{text-align:center;}
+  .constraint-table td{padding:8px 10px;font-size:13px;border-bottom:1px solid var(--border);}
+  .constraint-table td.c{text-align:center;font-weight:600;}
+  .constraint-table tr.binding td{background:var(--red-l);}.constraint-table tr.binding td:first-child{font-weight:700;color:var(--red);}
+  .binding-tag{display:inline-block;background:var(--red);color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;margin-left:6px;}
+  .verdict{border-radius:var(--radius);padding:20px;margin-bottom:20px;text-align:center;}
+  .verdict h2{font-size:22px;font-weight:700;}.verdict p{font-size:13px;margin-top:8px;opacity:.85;}
+  .verdict .total-score{font-size:40px;font-weight:700;line-height:1;margin:12px 0 6px;}
+  .verdict-not{background:var(--red-l);color:var(--red);}.verdict-limited{background:var(--amber-l);color:var(--amber-d);}.verdict-capable{background:var(--green-l);color:var(--green);}
+  .scale-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+  .scale-item{border-radius:6px;padding:12px;text-align:center;}
+  .scale-item .range{font-size:18px;font-weight:700;}.scale-item .label{font-size:12px;margin-top:4px;font-weight:700;}.scale-item .desc-s{font-size:10px;margin-top:4px;opacity:.75;}
+  @media print{.nav{display:none;}.section{display:block!important;page-break-before:always;}.cover{page-break-after:always;}.subsec-body{display:block!important;}.subsec-toggle{display:none;}body{background:white;}}
+  .btn{padding:8px 18px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;}
+  .btn-primary{background:var(--purple);color:#fff;}.btn-primary:hover{background:var(--purple-d);}
+  .btn-outline{background:#fff;color:var(--purple);border:1.5px solid var(--purple);}.btn-outline:hover{background:var(--purple-l);}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+  .topbar{background:var(--purple-d);color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .topbar-title{font-weight:700;font-size:14px;}.topbar-info{font-size:13px;display:flex;gap:18px;flex-wrap:wrap;}.topbar-info strong{font-size:17px;}
+  .tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;margin-right:4px;}
+  .tag-crit{background:#FCEBEB;color:var(--red);}.tag-key{background:var(--amber-l);color:var(--amber-d);}
+  .section-intro{font-size:13px;color:var(--text-s);line-height:1.6;margin-bottom:16px;padding:12px 16px;background:#fff;border-radius:var(--radius);border-left:3px solid;}
+  .intro-purple{border-color:var(--purple);}.intro-teal{border-color:var(--teal);}.intro-amber{border-color:var(--amber);}.intro-blue{border-color:var(--blue);}
+  .unit-key{background:var(--gray-l);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--text-s);margin-bottom:16px;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-title">Калькулятор спроможності НЦ · БЗВП для іноземців</span>
+  <span class="topbar-info">
+    <span>Якісна спроможність: <strong id="tb-capacity">0</strong> осіб</span>
+    <span>Оцінка якості: <strong id="tb-score">0</strong>/100</span>
+  </span>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('cover-sec')">Огляд</button>
+  <button class="nav-btn" onclick="showSection('s1')">1 · Кадри (45%)</button>
+  <button class="nav-btn" onclick="showSection('s2')">2 · Розміщення (20%)</button>
+  <button class="nav-btn" onclick="showSection('s3')">3 · НМТБ (35%)</button>
+  <button class="nav-btn" onclick="showSection('results')">Спроможність</button>
+</nav>
+
+<!-- COVER -->
+<div id="cover-sec" class="section active" style="padding:0;max-width:100%;">
+  <div class="cover">
+    <div class="cover-label">Міністерство оборони України · Збройні сили України</div>
+    <h1>Оцінка спроможності навчальних центрів проводити базову загальновійськову підготовку для іноземних військовослужбовців</h1>
+    <h2>Розрахунок якісної пропускної спроможності з прив'язкою до структури підрозділу</h2>
+    <div class="cover-meta">
+      <div class="cover-meta-item"><span>Версія</span><strong>5.0 · 2026</strong></div>
+      <div class="cover-meta-item"><span>Методологія</span><strong>Спроможність у особах + 100-бальна оцінка якості</strong></div>
+      <div class="cover-meta-item"><span>Ваги</span><strong>Кадри 45% · НМТБ 35% · Розміщення 20%</strong></div>
+    </div>
+    <div class="version-badge">Фінальна версія · Робоча група БЗВП іноземців</div>
+  </div>
+
+  <div style="padding:24px 20px;max-width:980px;margin:0 auto;">
+    <div class="unit-key">
+      <strong>Базова структура підрозділу (для всіх розрахунків):</strong><br>
+      Відділення (навчальна група) = 8–10 осіб, одна мова, 1 сержант-інструктор · Взвод = 3 відділення (24–30 осіб) · Рота = 4 взводи (96–120 осіб). Підрозділ живе і навчається разом. Норми НМТБ та забезпечення рахуються на роту (4 взводи).
+    </div>
+
+    <div class="section-intro intro-purple" style="background:var(--purple-l);">
+      <strong>Як працює оцінка.</strong> Інструмент відповідає на два питання: (1) <strong>скільки</strong> військовослужбовців НЦ може якісно підготувати — з розподілом по мовах та в перерахунку на підрозділи; (2) на <strong>якому рівні якості</strong> (0–100 балів). Пропускна спроможність дорівнює найвужчому місцю серед усіх обмежень.
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3 style="color:var(--purple);">👥 Блок 1 · Кадровий склад — 45%</h3>
+        <p style="font-size:12px;color:var(--text-s);line-height:1.5;">Управлінське ядро, <strong>ІВС та кваліфікація (критичний)</strong>, <strong>мовна спроможність (критичний)</strong>, штатна структура. Кадри визначають і якість, і мовний розподіл спроможності.</p>
+        <div style="margin-top:10px;font-size:13px;font-weight:600;color:var(--purple);">Максимум: <span style="font-size:18px;">45</span> балів</div>
+      </div>
+      <div class="summary-card">
+        <h3 style="color:var(--amber-d);">⚙️ Блок 3 · Матеріально-технічна база — 35%</h3>
+        <p style="font-size:12px;color:var(--text-s);line-height:1.5;"><strong>Навчальні ділянки (критичний)</strong>, класи, повні переліки НМТБ на роту, озброєння, боєприпаси, техніка.</p>
+        <div style="margin-top:10px;font-size:13px;font-weight:600;color:var(--amber-d);">Максимум: <span style="font-size:18px;">35</span> балів</div>
+      </div>
+      <div class="summary-card">
+        <h3 style="color:var(--teal);">🏠 Блок 2 · Умови розташування — 20%</h3>
+        <p style="font-size:12px;color:var(--text-s);line-height:1.5;">Казармений фонд (ліжкомісткість на підрозділи), харчування, санітарія, безпека.</p>
+        <div style="margin-top:10px;font-size:13px;font-weight:600;color:var(--teal);">Максимум: <span style="font-size:18px;">20</span> балів</div>
+      </div>
+    </div>
+
+    <div class="scale-legend">
+      <div class="scale-item" style="background:var(--red-l);color:var(--red);"><div class="range">0–50</div><div class="label">Не спроможний</div><div class="desc-s">Якісна підготовка неможлива</div></div>
+      <div class="scale-item" style="background:var(--amber-l);color:var(--amber-d);"><div class="range">51–70</div><div class="label">Обмежено спроможний</div><div class="desc-s">Підготовка в обмеженому обсязі</div></div>
+      <div class="scale-item" style="background:var(--green-l);color:var(--green);"><div class="range">71–100</div><div class="label">Спроможний</div><div class="desc-s">Повноцінна якісна БЗВП</div></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="showSection('s1')">Розпочати оцінювання →</button>
+      <button class="btn btn-outline" onclick="showSection('results')">Перейти до розрахунку</button>
+      <button class="btn btn-outline" onclick="window.print()">🖨 Друк / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BLOCK 1 ============ -->
+<div id="s1" class="section">
+  <div class="sec-header header-purple">
+    <div class="sec-header-icon">👥</div>
+    <div><h2>Блок 1 · Кадровий склад (45%)</h2><p>Управлінське ядро, ІВС, мовна спроможність, штатна структура</p></div>
+    <div style="margin-left:auto;text-align:right;"><div style="font-size:22px;font-weight:700;color:var(--purple);" id="s1-disp">0</div><div style="font-size:11px;color:var(--text-s);">/ 45 балів</div></div>
+  </div>
+
+  <!-- 1.1 -->
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub1-1')">
+      <div><div class="subsec-title">1.1 · Управлінське ядро навчального центру</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Штаб: персонал, підготовка, медицина, зв'язок, охорона, забезпечення</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub1-1">0 / 8</span><span class="subsec-toggle" id="tog-sub1-1">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub1-1">
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Призначений (наказом) начальник НЦ або командир навчального батальйону <span class="tag tag-crit">обов'язково</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Штаб укомплектований: начальник штабу, офіцер з персоналу, офіцер з підготовки, офіцер зв'язку</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Штатний медичний працівник / медпункт з обладнанням у структурі НЦ</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Відповідальний з охорони та режиму, затверджені пости охорони</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Затверджений штатний розпис НЦ (доступний для перевірки)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Затверджена програма БЗВП з урахуванням специфіки іноземців</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 1.2 ІВС — CRITICAL with thresholds -->
+  <div class="subsec crit">
+    <div class="subsec-header" onclick="toggleSub('sub1-2')" style="background:var(--red-l);">
+      <div><div class="subsec-title" style="color:var(--red);">1.2 · ІВС та кваліфікація <span class="tag tag-crit">критичний підблок</span></div><div style="font-size:11px;color:var(--red);margin-top:2px;">&lt;5 балів — не здатний проводити заняття · 5–10 — обмежено · &gt;10 — спроможний</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub1-2">0 / 16</span><span class="subsec-toggle" id="tog-sub1-2">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub1-2">
+      <p class="desc">Сержанти-інструктори оцінюються за трьома рівнями кваліфікації: лідерські (сержантські) курси, фахова підготовка (медицина, РЕБ, БПЛА, вогнева тощо), інструкторські курси базового/середнього рівня.</p>
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Співвідношення інструктор : курсант ≤ 1:10 <span class="tag tag-crit">обов'язково</span><div class="note-field">Оптимум 1:7 — на навчальну групу 8–10 осіб один сержант-інструктор</div></td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="1" data-crit="1" data-ivs="1" onchange="recalc()"></td></tr>
+        <tr><td>100% командирів навчальних рот є офіцерами з досвідом управління підрозділом <span class="tag tag-crit">обов'язково</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" data-crit="1" data-ivs="1" onchange="recalc()"></td></tr>
+        <tr><td>100% командирів навчальних взводів призначені та введені в посаду</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" data-ivs="1" onchange="recalc()"></td></tr>
+        <tr><td>≥ 70% сержантів-інструкторів пройшли лідерський (сержантський) курс / суміщений курс командира відділення <span class="tag tag-key">ключове</span></td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="1" data-ivs="1" onchange="recalc()"></td></tr>
+        <tr><td>≥ 50% сержантів-інструкторів, які викладають тактичну медицину (догоспітальну медичну допомогу), інженерну підготовку, зв'язок, розвідувальну підготовку, мають фахову підготовку за відповідним напрямком</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" data-ivs="1" onchange="recalc()"></td></tr>
+        <tr><td>≥ 80% ІВС має бойовий досвід <span class="tag tag-key">ключове</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" data-ivs="1" onchange="recalc()"></td></tr>
+        <tr><td>≥ 50% сержантів-інструкторів проходили інструкторський курс базового або середнього рівня</td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="1" data-ivs="1" onchange="recalc()"></td></tr>
+      </tbody></table>
+      <div class="status-line status-not" id="ivs-status">Статус ІВС: не здатний (0/16)</div>
+    </div>
+  </div>
+
+  <!-- 1.3 LANGUAGE — CRITICAL -->
+  <div class="subsec crit">
+    <div class="subsec-header" onclick="toggleSub('sub1-3')" style="background:var(--purple-l);">
+      <div><div class="subsec-title" style="color:var(--purple-d);">1.3 · Мовна спроможність: інструктори та перекладачі по мовах <span class="tag tag-crit">критичний підблок</span></div><div style="font-size:11px;color:var(--purple-d);margin-top:2px;">Визначає мовний розподіл пропускної спроможності НЦ</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub1-3">0 / 18</span><span class="subsec-toggle" id="tog-sub1-3">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub1-3">
+      <p class="desc">Внесіть фактичну кількість інструкторів (носіїв / тих, хто володіє мовою) та перекладачів по кожній мові. Українськомовні інструктори можуть проводити заняття у парі з перекладачем.</p>
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — мовно-кадровий потенціал <span class="tag tag-crit" style="background:#fff;color:var(--red);">обов'язково</span></h4>
+        <table class="input-table">
+          <thead><tr><th>Мова контингенту</th><th class="c">Інструктори (володіють)</th><th class="c">Перекладачі</th></tr></thead>
+          <tbody>
+            <tr><td>🇬🇧 Англійська (EN)</td><td class="c"><input type="number" min="0" id="instr-en" oninput="recalc()"></td><td class="c"><input type="number" min="0" id="trans-en" oninput="recalc()"></td></tr>
+            <tr><td>🇪🇸 Іспанська (ES)</td><td class="c"><input type="number" min="0" id="instr-es" oninput="recalc()"></td><td class="c"><input type="number" min="0" id="trans-es" oninput="recalc()"></td></tr>
+            <tr><td>🇧🇷 Португальська (PT)</td><td class="c"><input type="number" min="0" id="instr-pt" oninput="recalc()"></td><td class="c"><input type="number" min="0" id="trans-pt" oninput="recalc()"></td></tr>
+            <tr><td>🇫🇷 Французька (FR)</td><td class="c"><input type="number" min="0" id="instr-fr" oninput="recalc()"></td><td class="c"><input type="number" min="0" id="trans-fr" oninput="recalc()"></td></tr>
+            <tr><td>🌐 Інші мови</td><td class="c"><input type="number" min="0" id="instr-ot" oninput="recalc()"></td><td class="c"><input type="number" min="0" id="trans-ot" oninput="recalc()"></td></tr>
+            <tr style="background:var(--gray-l);"><td><strong>Українськомовні інструктори</strong><div class="note-field">працюють у парі з перекладачем</div></td><td class="c"><input type="number" min="0" id="instr-ukr" oninput="recalc()"></td><td class="c">—</td></tr>
+          </tbody>
+        </table>
+        <div class="input-row-inline" style="margin-top:12px;">
+          <div class="input-field"><label>Норма курсантів на 1 інструктора</label>
+            <select id="ratio-sel" onchange="recalc()"><option value="7" selected>1 : 7 (якісний рівень)</option><option value="8">1 : 8</option><option value="10">1 : 10 (мінімальний)</option></select>
+          </div>
+        </div>
+      </div>
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Внесено облік мовного складу ІВС та перекладачів (таблиця вище заповнена) <span class="tag tag-crit">обов'язково</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>На кожну навчальну роту забезпечено ≥ 1 перекладач (EN або ES) <span class="tag tag-crit">обов'язково</span></td><td class="pts">4</td><td class="chk"><input type="checkbox" data-pts="4" data-block="1" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>≥ 30% сержантів-інструкторів володіють іноземною мовою (EN або ES) <span class="tag tag-key">ключове</span></td><td class="pts">4</td><td class="chk"><input type="checkbox" data-pts="4" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Кадрово охоплено ≥ 2 мови контингенту (наприклад EN + ES)</td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Наявні багатомовні навчальні матеріали (інструкції з безпеки, команди, розклад)</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Для кожної мови групи є інструктор-носій АБО перекладач (немає «німих» груп)</td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="1" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 1.4 -->
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub1-4')">
+      <div><div class="subsec-title">1.4 · Штатна структура навчальних груп</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Відділення 8–10 (одна мова) → взвод 24–30 → рота (1–2 мови)</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub1-4">0 / 3</span><span class="subsec-toggle" id="tog-sub1-4">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub1-4">
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Навчальні групи (відділення) формуються за мовною ознакою — одна мова на відділення <span class="tag tag-crit">обов'язково</span></td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Чисельність: відділення 8–10 осіб, взвод 24–30 осіб (3 відділення)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" onchange="recalc()"></td></tr>
+        <tr><td>Рота: 4 взводи, не більше 2 мов (без урахування перекладачів)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="1" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-top:20px;"><button class="btn btn-primary" onclick="showSection('s2')">Далі: Блок 2 →</button></div>
+</div>
+
+<!-- ============ BLOCK 2 ============ -->
+<div id="s2" class="section">
+  <div class="sec-header header-teal">
+    <div class="sec-header-icon">🏠</div>
+    <div><h2>Блок 2 · Умови розташування (20%)</h2><p>Казармений фонд (на підрозділи), харчування, санітарія, безпека</p></div>
+    <div style="margin-left:auto;text-align:right;"><div style="font-size:22px;font-weight:700;color:var(--teal);" id="s2-disp">0</div><div style="font-size:11px;color:var(--text-s);">/ 20 балів</div></div>
+  </div>
+
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub2-1')">
+      <div><div class="subsec-title">2.1 · Казармений фонд та ліжкомісткість</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Кількість місць у перерахунку на цілісні підрозділи</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub2-1">0 / 6</span><span class="subsec-toggle" id="tog-sub2-1">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub2-1">
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — ліжкомісткість</h4>
+        <div class="input-row-inline">
+          <div class="input-field"><label>Кількість обладнаних ліжко-місць для змінного складу</label><input type="number" min="0" id="cap-beds" oninput="recalc()" style="width:120px;"></div>
+        </div>
+        <div class="unit-readout" id="beds-readout">Внесіть кількість місць, щоб побачити перерахунок на підрозділи.</div>
+      </div>
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Казармений фонд забезпечує розміщення ≥ 1 повної роти (96–120 осіб) <span class="tag tag-crit">обов'язково</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="2" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Ліжкомісткість дозволяє розміщувати підрозділи цілісно — відділення/взвод живуть разом, з дотриманням принципу роззосередження <span class="tag tag-key">ключове</span></td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Площа ≥ 4 м² на особу (санітарні норми)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Ліжка з постільним приладдям та місця зберігання речей для 100% місць</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Опалення/вентиляція та справне освітлення приміщень</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub2-2')">
+      <div><div class="subsec-title">2.2 · Харчування та санітарія</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Кухня/їдальня, туалети, душові, прання</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub2-2">0 / 8</span><span class="subsec-toggle" id="tog-sub2-2">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub2-2">
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Гаряче харчування 3 рази на день (власна їдальня або постачальник) <span class="tag tag-crit">обов'язково</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="2" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Їдальня відповідає санітарним нормам</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Туалети (≥ 1 на 15 осіб) у нормальному стані</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Душові/умивальні з гарячою водою з розрахунку 1 душ на 10 військовослужбовців</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Окреме місце/обладнання для прання та сушіння з розрахунку на 1 роту</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="2" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub2-3')">
+      <div><div class="subsec-title">2.3 · Безпека та відпочинок</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Укриття, охорона периметру, відпочинок</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub2-3">0 / 6</span><span class="subsec-toggle" id="tog-sub2-3">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub2-3">
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Обладнане укриття в радіусі ≤ 1 хв від місць проживання та кожної навчальної точки <span class="tag tag-crit">обов'язково</span></td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Понад 50% особового складу проживають в укриттях <span class="tag tag-key">ключове</span></td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Обладнаний медичний пункт та окремий ізолятор для хворих</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Охорона периметру та пропускний режим</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+        <tr><td>Зона відпочинку / можливість зв'язку (розетки, доступ до телефону)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="2" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-top:20px;"><button class="btn btn-outline" onclick="showSection('s1')">← Блок 1</button><button class="btn btn-primary" onclick="showSection('s3')">Далі: Блок 3 →</button></div>
+</div>
+
+<!-- ============ BLOCK 3 ============ -->
+<div id="s3" class="section">
+  <div class="sec-header header-amber">
+    <div class="sec-header-icon">⚙️</div>
+    <div><h2>Блок 3 · Матеріально-технічна база (35%)</h2><p>Ділянки, класи, переліки НМТБ на роту, озброєння, боєприпаси, техніка</p></div>
+    <div style="margin-left:auto;text-align:right;"><div style="font-size:22px;font-weight:700;color:var(--amber-d);" id="s3-disp">0</div><div style="font-size:11px;color:var(--text-s);">/ 35 балів</div></div>
+  </div>
+
+  <!-- 3.1 RANGES — CRITICAL -->
+  <div class="subsec crit">
+    <div class="subsec-header" onclick="toggleSub('sub3-1')" style="background:var(--red-l);">
+      <div><div class="subsec-title" style="color:var(--red);">3.1 · Навчальні ділянки (полігон) <span class="tag tag-crit">критичний підблок</span></div><div style="font-size:11px;color:var(--red);margin-top:2px;">Ділянка стрільб має приймати ≥ 1 взвод на кожну роту одночасно</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub3-1">0 / 12</span><span class="subsec-toggle" id="tog-sub3-1">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub3-1">
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — пропускна здатність ділянки стрільб</h4>
+        <div class="input-row-inline">
+          <div class="input-field"><label>Скільки взводів ділянка стрільб приймає одночасно</label><input type="number" min="0" id="cap-range-platoons" oninput="recalc()" style="width:100px;"></div>
+        </div>
+        <div class="note-field" style="margin-top:8px;color:var(--blue-d);">Норма: на кожну роту, що навчається, ділянка має забезпечити одночасну стрільбу мінімум одного взводу. 1 взвод одночасно ≈ 1 рота у потоці (120 осіб).</div>
+      </div>
+      <p class="desc">Бали нараховуються лише за фактично обладнані та доступні ділянки.</p>
+      <table class="checklist"><thead><tr><th>Навчальна ділянка</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Ділянка стрільб зі стрілецької зброї (мішеневе поле) — на ≥ 1 взвод одночасно <span class="tag tag-crit">обов'язково</span></td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="3" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Ділянка інженерної підготовки (єгоза, МЗП, навчальні ПТМ/ПМ) <span class="tag tag-key">ключове</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Ділянка протидії БПЛА <span class="tag tag-key">ключове</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Бій у лісі / на пересіченій місцевості <span class="tag tag-key">ключове</span></td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Бій в урбанізованій місцевості (MOUT / FIBUA) <span class="tag tag-key">ключове</span></td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Бій у траншеї (≥ 2 траншеї, одна — для бойових стрільб)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Ділянка «Kill House» (бій у будівлі / CQB)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Ділянка метання гранат / вправ з РПГ</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 3.2 CLASSES -->
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub3-2')">
+      <div><div class="subsec-title">3.2 · Навчальні класи та теоретична база</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Місткість класу — мінімум 2 взводи однієї роти (≈ 60 осіб)</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub3-2">0 / 5</span><span class="subsec-toggle" id="tog-sub3-2">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub3-2">
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — навчальні класи</h4>
+        <div class="input-row-inline">
+          <div class="input-field"><label>Кількість класів місткістю ≥ 2 взводи (≥ 60 осіб)</label><input type="number" min="0" id="cap-classes" oninput="recalc()" style="width:100px;"></div>
+        </div>
+        <div class="note-field" style="margin-top:8px;color:var(--blue-d);">Норма: клас має вміщувати щонайменше 2 взводи однієї роти. 1 такий клас забезпечує теоретичну підготовку 1 роти у потоці.</div>
+      </div>
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>≥ 1 навчальний клас місткістю ≥ 2 взводи (≈ 60 осіб), закріплений за НЦ <span class="tag tag-crit">обов'язково</span></td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="3" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Проектор з екраном або інтерактивна дошка (≥ 1 на клас)</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Дошки фліпчарт, навчальні банери/стенди за напрямками</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Навчальна література та документація для проведення занять</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 3.3 WEAPONS / AMMO / VEHICLES -->
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub3-3')">
+      <div><div class="subsec-title">3.3 · Озброєння, боєприпаси та техніка</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Стрілецька зброя 1:1, кулемет/гранатомет/гвинтівка 12 кал. на відділення, боєприпаси, транспорт</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub3-3">0 / 8</span><span class="subsec-toggle" id="tog-sub3-3">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub3-3">
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — озброєння та техніка</h4>
+        <table class="input-table">
+          <thead><tr><th>Позиція</th><th class="c">Наявно</th><th>Норма</th></tr></thead>
+          <tbody>
+            <tr><td>Стрілецька зброя для занять (придатна)</td><td class="c"><input type="number" min="0" id="cap-rifles" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на курсанта</td></tr>
+            <tr><td>Кулемети</td><td class="c"><input type="number" min="0" id="cap-mg" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на відділення</td></tr>
+            <tr><td>Гранатомети</td><td class="c"><input type="number" min="0" id="cap-gl" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на відділення</td></tr>
+            <tr><td>Гвинтівки 12 калібру</td><td class="c"><input type="number" min="0" id="cap-shotgun" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на відділення</td></tr>
+            <tr><td>Навчальні набої до стрілецької зброї</td><td class="c"><input type="number" min="0" id="cap-rounds" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">≥ 900 на взвод (30/особу)</td></tr>
+            <tr><td>Автомобільна техніка (справна)</td><td class="c"><input type="number" min="0" id="cap-vehicles" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на 2 відділення (≈20 осіб)</td></tr>
+            <tr><td>Бронетехніка / легкоброньовані засоби</td><td class="c"><input type="number" min="0" id="cap-armor" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">для демонстрацій</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <table class="checklist"><thead><tr><th>Критерій перевірки</th><th class="pts">Бали</th><th class="chk">✓</th></tr></thead><tbody>
+        <tr><td>Стрілецька зброя для занять — 1 одиниця на курсанта <span class="tag tag-crit">обов'язково</span></td><td class="pts">3</td><td class="chk"><input type="checkbox" data-pts="3" data-block="3" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Кулемет + гранатомет + гвинтівка 12 кал. на кожне відділення</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Навчальні набої ≥ 900 на взвод</td><td class="pts">2</td><td class="chk"><input type="checkbox" data-pts="2" data-block="3" onchange="recalc()"></td></tr>
+        <tr><td>Автомобільна техніка ≥ 1 на 2 відділення; бронетехніка для демонстрацій</td><td class="pts">1</td><td class="chk"><input type="checkbox" data-pts="1" data-block="3" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 3.4 NMTB TRAINING (per company) -->
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub3-4')">
+      <div><div class="subsec-title">3.4 · НМТБ для занять — на роту (4 взводи)</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Управління, вогнева, нічні, інженерна, БПЛА · оцінка за повнотою</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub3-4">0 / 5</span><span class="subsec-toggle" id="tog-sub3-4">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub3-4">
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — комплекти НМТБ</h4>
+        <div class="input-row-inline">
+          <div class="input-field"><label>Кількість повних ротних комплектів НМТБ для занять</label><input type="number" min="0" id="cap-nmtb-sets" oninput="recalc()" style="width:100px;"></div>
+        </div>
+        <div class="note-field" style="margin-top:8px;color:var(--blue-d);">1 повний ротний комплект забезпечує заняття 1 роти (до 120 осіб) у потоці.</div>
+      </div>
+      <p class="desc">Відмітьте фактично наявні позиції. Бали підблоку — пропорційно повноті (% наявних × 5). Критичні позиції позначено окремо.</p>
+      <table class="checklist"><thead><tr><th>Найменування</th><th class="qty">Норма на роту</th><th class="chk">Наявно</th></tr></thead><tbody>
+        <tr><td>Мішені типу ГОНГ різних типів (грудна, поясна, хрест, круглий) <span class="tag tag-crit">обов'язково</span></td><td class="qty">30 шт.</td><td class="chk"><input type="checkbox" data-inv="t" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>БПЛА розвідувальні (типу Mavic) <span class="tag tag-crit">обов'язково</span></td><td class="qty">3 шт.</td><td class="chk"><input type="checkbox" data-inv="t" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>БПЛА типу FPV <span class="tag tag-crit">обов'язково</span></td><td class="qty">3 шт.</td><td class="chk"><input type="checkbox" data-inv="t" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Навчальні гранати для метання <span class="tag tag-crit">обов'язково</span></td><td class="qty">30 шт.</td><td class="chk"><input type="checkbox" data-inv="t" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Комплект навчальних мін (демонстрація, усіх типів) <span class="tag tag-crit">обов'язково</span></td><td class="qty">1 к-т.</td><td class="chk"><input type="checkbox" data-inv="t" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Навчальні протитанкові / протипіхотні міни</td><td class="qty">30 / 30</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Машинка для стендової стрільби</td><td class="qty">1 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Страйкбольне обладнання (на 1 взвод роти)</td><td class="qty">24–30 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Прилад навчальної стрільби ПУС-7</td><td class="qty">1 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Навчальні постріли ПГ-7 (або макети) / тубуси АТ-4, Булспайк</td><td class="qty">20 / 5+5</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Командирський ящик</td><td class="qty">2 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Дошка фліпчарт на тринозі</td><td class="qty">6 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Секундомір</td><td class="qty">15 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Далекомір / Біноколь</td><td class="qty">1 / 3 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Ліхтарики двоколірні (черв./білий) та ліхтарики керівника</td><td class="qty">60 / 5 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Насадки для нічної стрільби</td><td class="qty">30 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Коректор мушки / лінійка ЛГ-1</td><td class="qty">3 / 3 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Сигнальні засоби (стрічка, прапорці, жилети, покажчики)</td><td class="qty">комплект</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Прилади нічного бачення (типу PVS-7)</td><td class="qty">3 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Тепловізійні прилади</td><td class="qty">5 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+        <tr><td>Сумка сапера</td><td class="qty">10 шт.</td><td class="chk"><input type="checkbox" data-inv="t" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 3.5 NMTB MEDICAL (per company) -->
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub3-5')">
+      <div><div class="subsec-title">3.5 · НМТБ тактичної медицини — на роту</div><div style="font-size:11px;color:var(--text-s);margin-top:2px;">Навчальний комплект у кожного курсанта · тренувальний турнікет — обов'язково</div></div>
+      <div class="subsec-meta"><span class="subsec-score" id="score-sub3-5">0 / 5</span><span class="subsec-toggle" id="tog-sub3-5">▼</span></div>
+    </div>
+    <div class="subsec-body" id="sub3-5">
+      <div class="input-panel">
+        <h4>📥 Дані для розрахунку — медичне забезпечення</h4>
+        <table class="input-table">
+          <thead><tr><th>Позиція</th><th class="c">Наявно</th><th>Норма</th></tr></thead>
+          <tbody>
+            <tr><td>Тренувальні турнікети</td><td class="c"><input type="number" min="0" id="cap-tourniquets" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на курсанта (обов'язково)</td></tr>
+            <tr><td>Навчальні медкомплекти ТБМП</td><td class="c"><input type="number" min="0" id="cap-medkits" oninput="recalc()"></td><td style="font-size:11px;color:var(--text-s);">1 на курсанта</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="desc">Норма на роту. Бали — пропорційно повноті (% наявних × 5).</p>
+      <table class="checklist"><thead><tr><th>Найменування</th><th class="qty">Норма</th><th class="chk">Наявно</th></tr></thead><tbody>
+        <tr><td>Тренувальний турнікет (CAT) — у кожного курсанта <span class="tag tag-crit">обов'язково</span></td><td class="qty">1 / курсанта</td><td class="chk"><input type="checkbox" data-inv="m" data-crit="1" onchange="recalc()"></td></tr>
+        <tr><td>Навчальний медкомплект ТБМП у кожного курсанта</td><td class="qty">1 / курсанта</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Турнікет типу Есмарх</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Кровоспинний засіб хімічний (тренувальний)</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Бандаж перев'язувальний багатофункціональний</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Пакет перев'язувальний індивідуальний стерильний</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Бинт еластичний / бинт марлевий стерильний</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Плівка оклюзивна самоклеюча (тренувальна)</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Косинка трикутна / лейкопластир</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Накидка медична (термоковдра) / рукавички оглядові</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Ножиці парамедичні / маркер / картка постраждалого</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Аптечка індивідуальна загальновійськова</td><td class="qty">на роту</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Лямка санітарна/спеціальна, стропа евакуаційна</td><td class="qty">30</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Ноші м'які (30) та каркасні (15)</td><td class="qty">30 / 15</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Набір імітації поранень (20) / манекен тампонування (50)</td><td class="qty">20 / 50</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+        <tr><td>Плащ-намет</td><td class="qty">15</td><td class="chk"><input type="checkbox" data-inv="m" onchange="recalc()"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-top:20px;"><button class="btn btn-outline" onclick="showSection('s2')">← Блок 2</button><button class="btn btn-primary" onclick="showSection('results')">Розрахувати спроможність →</button></div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div id="results" class="section">
+  <div class="sec-header header-blue">
+    <div class="sec-header-icon">📊</div>
+    <div><h2>Спроможність навчального центру</h2><p>Якісна пропускна спроможність та оцінка якості</p></div>
+  </div>
+
+  <div id="capacity-hero" class="capacity-hero cap-hero-not">
+    <div class="cap-label">За поточної укомплектованості НЦ може якісно підготувати</div>
+    <div class="cap-number" id="cap-total">0</div>
+    <div class="cap-unit">військовослужбовців за один навчальний потік</div>
+    <div class="cap-units-eq" id="cap-units-eq"></div>
+    <div class="lang-breakdown" id="lang-breakdown"></div>
+  </div>
+
+  <div class="bottleneck-box">
+    <h3>🔎 Аналіз обмежень (де «вузьке місце»)</h3>
+    <p style="font-size:12px;color:var(--text-s);margin-bottom:10px;">Пропускна спроможність дорівнює найменшому з обмежень. Найвужче місце визначає, що насамперед потрібно нарощувати.</p>
+    <table class="constraint-table"><thead><tr><th>Обмеження</th><th class="c">Спроможність (осіб)</th><th class="c">Розрахунок</th></tr></thead><tbody id="constraint-tbody"></tbody></table>
+    <div style="font-size:12px;color:var(--text-s);margin-top:12px;line-height:1.6;background:var(--gray-l);border-radius:6px;padding:10px 14px;"><strong>Важливі критерії, що не обмежують пропускну спроможність:</strong> кулемети, гранатомети, гвинтівки 12 калібру та навчальні набої враховуються в оцінці якості, але не є «вузьким місцем» — ці засоби передаються в межах одного взводу/роти під час ротації занять.</div>
+  </div>
+
+  <div id="verdict-box" class="verdict verdict-not">
+    <div>Оцінка якості підготовки</div>
+    <div class="total-score" id="res-total">0</div>
+    <div>/ 100 балів</div>
+    <h2 id="res-verdict-label" style="margin-top:10px;">Не спроможний</h2>
+    <p id="res-verdict-desc">Якісна підготовка іноземних військовослужбовців неможлива.</p>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card"><h3 style="color:var(--purple);">Блок 1 · Кадри (45%)</h3><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px;"><span id="res-s1">0</span><span style="color:var(--text-s);">/ 45</span></div><div class="summary-bar"><div class="summary-bar-fill" id="bar-s1" style="width:0%;background:var(--purple);"></div></div><div class="summary-pct" id="pct-s1">0%</div></div>
+    <div class="summary-card"><h3 style="color:var(--amber-d);">Блок 3 · НМТБ (35%)</h3><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px;"><span id="res-s3">0</span><span style="color:var(--text-s);">/ 35</span></div><div class="summary-bar"><div class="summary-bar-fill" id="bar-s3" style="width:0%;background:var(--amber);"></div></div><div class="summary-pct" id="pct-s3">0%</div></div>
+    <div class="summary-card"><h3 style="color:var(--teal);">Блок 2 · Розміщення (20%)</h3><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px;"><span id="res-s2">0</span><span style="color:var(--text-s);">/ 20</span></div><div class="summary-bar"><div class="summary-bar-fill" id="bar-s2" style="width:0%;background:var(--teal);"></div></div><div class="summary-pct" id="pct-s2">0%</div></div>
+  </div>
+
+  <div class="subsec">
+    <div class="subsec-header" onclick="toggleSub('sub-method')"><div class="subsec-title">Методологія розрахунку</div><span class="subsec-toggle" id="tog-sub-method">▼</span></div>
+    <div class="subsec-body" id="sub-method">
+      <p class="desc" style="line-height:1.7;">
+        <strong>Структура:</strong> відділення 8–10 (одна мова, 1 інструктор) → взвод 24–30 (3 відділення) → рота 96–120 (4 взводи).<br><br>
+        <strong>Мовно-кадрова спроможність</strong> по кожній мові = (інструктори, що володіють мовою + перекладачі, об'єднані з українськомовними інструкторами) × норма курсантів на інструктора.<br><br>
+        <strong>Обмеження пропускної спроможності (норми):</strong> зброя 1:1; автомобіль — 1 на 2 відділення (≈20 осіб); ділянка стрільб — ≥ 1 взвод на роту одночасно (1 взвод ≈ 1 рота у потоці); клас на ≥ 2 взводи = 1 рота; турнікет — 1 на курсанта.<br><br>
+        <strong>Важливі критерії, що не є вузьким місцем:</strong> кулемети, гранатомети, гвинтівки 12 кал. (1 на відділення) та навчальні набої (≥ 900 на взвод) — враховуються в оцінці якості, але передаються в межах взводу/роти, тому не обмежують пропускну спроможність.<br><br>
+        <strong>Загальна спроможність</strong> = найменше з усіх обмежень. Мовний розподіл масштабується, якщо обмеженням є не кадри, а матеріальна база.<br><br>
+        <strong>Критичні підблоки та позиції:</strong> ІВС (&lt;5 балів — не здатний, 5–10 — обмежено), мовна спроможність, навчальні ділянки. Невиконання обов'язкових позицій обмежує оцінку до 70, провал ІВС — до 50.
+      </p>
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-top:20px;"><button class="btn btn-outline" onclick="resetAll()">🔄 Скинути все</button><button class="btn btn-primary" onclick="window.print()">🖨 Друк звіту</button></div>
+</div>
+
+<script>
+const sections=['cover-sec','s1','s2','s3','results'];
+const navBtns=document.querySelectorAll('.nav-btn');
+function showSection(id){sections.forEach(s=>document.getElementById(s).classList.remove('active'));document.getElementById(id).classList.add('active');navBtns.forEach((b,i)=>b.classList.toggle('active',sections[i]===id));window.scrollTo(0,0);}
+function toggleSub(id){const b=document.getElementById(id);const t=document.getElementById('tog-'+id);b.classList.toggle('open');if(t)t.classList.toggle('open');}
+function num(id){const e=document.getElementById(id);return e?(parseInt(e.value)||0):0;}
+const VID=10, VZV=30, ROT=120; // відділення / взвод / рота
+
+function recalc(){
+  // ===== SCORING =====
+  let s1=0,s2=0,s3=0;
+  document.querySelectorAll('input[type=checkbox][data-pts]').forEach(cb=>{
+    const pts=parseInt(cb.dataset.pts)||0,bl=parseInt(cb.dataset.block)||0,row=cb.closest('tr');
+    if(cb.checked){if(bl===1)s1+=pts;if(bl===2)s2+=pts;if(bl===3)s3+=pts;if(row)row.classList.add('checked');}
+    else if(row)row.classList.remove('checked');
+  });
+  const inv34=catScore('t',5); const inv35=catScore('m',5); s3+=inv34.pts+inv35.pts;
+
+  // critical mandatory check
+  let critFailed=false;
+  document.querySelectorAll('input[type=checkbox][data-crit]').forEach(cb=>{if(!cb.checked)critFailed=true;});
+
+  // ІВС subblock score & status
+  let ivs=0; document.querySelectorAll('input[data-ivs]').forEach(cb=>{if(cb.checked)ivs+=parseInt(cb.dataset.pts)||0;});
+  const ivsEl=document.getElementById('ivs-status');
+  let ivsCap=100;
+  if(ivs<5){ivsEl.className='status-line status-not';ivsEl.textContent='Статус ІВС: не здатний проводити заняття ('+ivs+'/16)';ivsCap=50;}
+  else if(ivs<=10){ivsEl.className='status-line status-lim';ivsEl.textContent='Статус ІВС: обмежено спроможний ('+ivs+'/16)';ivsCap=70;}
+  else{ivsEl.className='status-line status-ok';ivsEl.textContent='Статус ІВС: спроможний ('+ivs+'/16)';}
+
+  // subsection score chips
+  updSub('sub1-1',8);updSub('sub1-2',16);updSub('sub1-3',18);updSub('sub1-4',3);
+  updSub('sub2-1',6);updSub('sub2-2',8);updSub('sub2-3',6);
+  updSub('sub3-1',12);updSub('sub3-2',5);updSub('sub3-3',8);
+  setSubScore('sub3-4',Math.round(inv34.pts*10)/10,5,inv34.pts/5);
+  setSubScore('sub3-5',Math.round(inv35.pts*10)/10,5,inv35.pts/5);
+
+  s3=Math.round(s3*10)/10;
+  let total=Math.round(s1+s2+s3);
+  let cap=100;
+  if(critFailed)cap=Math.min(cap,70);
+  cap=Math.min(cap,ivsCap);
+  let capped=Math.min(total,cap);
+
+  document.getElementById('s1-disp').textContent=s1;
+  document.getElementById('s2-disp').textContent=s2;
+  document.getElementById('s3-disp').textContent=s3;
+  document.getElementById('tb-score').textContent=capped;
+  document.getElementById('res-total').textContent=capped;
+  document.getElementById('res-s1').textContent=s1;document.getElementById('res-s2').textContent=s2;document.getElementById('res-s3').textContent=s3;
+  setBar('bar-s1','pct-s1',s1,45);setBar('bar-s2','pct-s2',s2,20);setBar('bar-s3','pct-s3',s3,35);
+
+  // verdict
+  const vBox=document.getElementById('verdict-box'),vL=document.getElementById('res-verdict-label'),vD=document.getElementById('res-verdict-desc');
+  let notes=[]; if(critFailed)notes.push('є невиконані обов\'язкові позиції'); if(ivs<5)notes.push('ІВС не здатний'); else if(ivs<=10)notes.push('ІВС обмежено спроможний');
+  const noteStr=notes.length?(' Причини обмеження: '+notes.join('; ')+'.'):'';
+  vBox.className='verdict';
+  if(capped<=50){vBox.classList.add('verdict-not');vL.textContent='Не спроможний';vD.textContent='Якісна підготовка іноземних військовослужбовців неможлива. Повторна оцінка — через 1 місяць.'+noteStr;}
+  else if(capped<=70){vBox.classList.add('verdict-limited');vL.textContent='Обмежено спроможний';vD.textContent='Підготовка можлива в обмеженому обсязі за умови усунення недоліків. Повторна оцінка — через 3 місяці.'+noteStr;}
+  else{vBox.classList.add('verdict-capable');vL.textContent='Спроможний';vD.textContent='НЦ може проводити повноцінну якісну БЗВП для іноземців. Планова перевірка — 1 раз на рік.';}
+
+  // ===== CAPACITY =====
+  const R=parseInt(document.getElementById('ratio-sel').value)||7;
+  const langs=[
+    {key:'EN',flag:'🇬🇧',name:'Англомовних',dir:num('instr-en'),tr:num('trans-en')},
+    {key:'ES',flag:'🇪🇸',name:'Іспаномовних',dir:num('instr-es'),tr:num('trans-es')},
+    {key:'PT',flag:'🇧🇷',name:'Португаломовних',dir:num('instr-pt'),tr:num('trans-pt')},
+    {key:'FR',flag:'🇫🇷',name:'Франкомовних',dir:num('instr-fr'),tr:num('trans-fr')},
+    {key:'OT',flag:'🌐',name:'Інші мови',dir:num('instr-ot'),tr:num('trans-ot')},
+  ];
+  let ukrPool=num('instr-ukr');
+  langs.forEach(l=>{const ex=Math.min(l.tr,ukrPool);ukrPool-=ex;l.groups=l.dir+ex;l.people=l.groups*R;});
+  const personnelCap=langs.reduce((s,l)=>s+l.people,0);
+
+  const beds=num('cap-beds');
+  // beds readout
+  const br=document.getElementById('beds-readout');
+  if(beds>0){br.innerHTML='<strong>'+beds+'</strong> місць ≈ '+Math.floor(beds/ROT)+' рот / '+Math.floor(beds/VZV)+' взводів / '+Math.floor(beds/VID)+' відділень';}
+  else{br.textContent='Внесіть кількість місць, щоб побачити перерахунок на підрозділи.';}
+
+  const rifles=num('cap-rifles');
+  const mg=num('cap-mg'), gl=num('cap-gl'), shot=num('cap-shotgun');
+  const rounds=num('cap-rounds');
+  const vehicles=num('cap-vehicles');
+  const rangeP=num('cap-range-platoons');
+  const classes=num('cap-classes');
+  const nmtbSets=num('cap-nmtb-sets');
+  const tourns=num('cap-tourniquets'), medkits=num('cap-medkits');
+
+  const constraints=[
+    {name:'Мовно-кадровий потенціал',val:personnelCap,calc:'Σ(інстр.+перекл.)×'+R},
+    {name:'Розміщення (ліжкомісткість)',val:beds,calc:beds?(beds+' місць'):'не внесено'},
+    {name:'Стрілецька зброя (1:1)',val:rifles,calc:rifles?(rifles+'×1'):'не внесено'},
+    {name:'Автотранспорт (1/2 відділення)',val:vehicles*20,calc:vehicles?(vehicles+'×20'):'не внесено'},
+    {name:'Ділянка стрільб (взвод/рота)',val:rangeP*ROT,calc:rangeP?(rangeP+'×'+ROT):'не внесено'},
+    {name:'Навчальні класи (2 взводи)',val:classes*ROT,calc:classes?(classes+'×'+ROT):'не внесено'},
+    {name:'НМТБ для занять (на роту)',val:nmtbSets*ROT,calc:nmtbSets?(nmtbSets+'×'+ROT):'не внесено'},
+    {name:'НМТБ медицина (турнікет 1:1)',val:(tourns&&medkits)?Math.min(tourns,medkits):(tourns||medkits),calc:tourns?('турнікетів '+tourns):'не внесено'},
+  ];
+  const active=constraints.filter(c=>c.val>0);
+  let capTotal=active.length?Math.min(...active.map(c=>c.val)):0;
+
+  let scale=personnelCap>0?Math.min(1,capTotal/personnelCap):0;
+  langs.forEach(l=>l.final=Math.floor(l.people*scale));
+
+  // quality gate
+  const hero=document.getElementById('capacity-hero');hero.className='capacity-hero';
+  let qualText='';
+  if(capped>=71){hero.classList.add('cap-hero-capable');qualText='якісно (рівень 71+)';}
+  else if(capped>=51){hero.classList.add('cap-hero-limited');qualText='в обмеженому обсязі (рівень 51–70)';}
+  else{hero.classList.add('cap-hero-not');capTotal=0;langs.forEach(l=>l.final=0);}
+
+  document.getElementById('cap-total').textContent=capTotal;
+  document.getElementById('tb-capacity').textContent=capTotal;
+  hero.querySelector('.cap-label').textContent=capped<=50?'НЦ не може якісно готувати іноземців (оцінка ≤ 50)':'За поточної укомплектованості НЦ може підготувати '+qualText;
+  document.getElementById('cap-units-eq').textContent=capTotal>0?('≈ '+Math.floor(capTotal/ROT)+' рот ('+Math.floor(capTotal/VZV)+' взводів / '+Math.floor(capTotal/VID)+' відділень)'):'';
+
+  const lb=document.getElementById('lang-breakdown');lb.innerHTML='';
+  if(capTotal>0){langs.filter(l=>l.final>0).forEach(l=>{lb.innerHTML+='<div class="lang-chip"><div class="lc-flag">'+l.flag+'</div><div class="lc-num">'+l.final+'</div><div class="lc-lbl">'+l.name+'</div></div>';});}
+
+  const tb=document.getElementById('constraint-tbody');tb.innerHTML='';
+  constraints.forEach(c=>{
+    const binding=(c.val>0&&c.val===capTotal&&capTotal>0);
+    tb.innerHTML+='<tr class="'+(binding?'binding':'')+'"><td>'+c.name+(binding?'<span class="binding-tag">вузьке місце</span>':'')+'</td><td class="c">'+(c.val||'—')+'</td><td class="c" style="font-weight:400;color:var(--text-s);font-size:12px;">'+c.calc+'</td></tr>';
+  });
+}
+
+function catScore(cat,maxPts){
+  const items=document.querySelectorAll('input[data-inv="'+cat+'"]');let ch=0;
+  items.forEach(cb=>{if(cb.checked){ch++;cb.closest('tr').classList.add('checked');}else cb.closest('tr').classList.remove('checked');});
+  return{pts:items.length?maxPts*ch/items.length:0,checked:ch,total:items.length};
+}
+function updSub(subId,max){const body=document.getElementById(subId);if(!body)return;let pts=0;body.querySelectorAll('input[type=checkbox][data-pts]').forEach(cb=>{if(cb.checked)pts+=parseInt(cb.dataset.pts)||0;});setSubScore(subId,pts,max,pts/max);}
+function setSubScore(subId,pts,max,frac){const el=document.getElementById('score-'+subId);if(!el)return;el.textContent=pts+' / '+max;if(frac>=0.7){el.style.background='var(--teal-l)';el.style.color='var(--teal)';}else if(frac>=0.4){el.style.background='var(--amber-l)';el.style.color='var(--amber-d)';}else{el.style.background='var(--red-l)';el.style.color='var(--red)';}}
+function setBar(barId,pctId,val,max){const p=Math.round(val/max*100);document.getElementById(barId).style.width=p+'%';document.getElementById(pctId).textContent=p+'%';}
+function resetAll(){if(!confirm('Скинути всі відповіді та дані?'))return;document.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);document.querySelectorAll('input[type=number]').forEach(i=>i.value='');document.getElementById('ratio-sel').value='7';recalc();}
+document.querySelectorAll('.subsec-score').forEach(el=>{el.style.background='var(--gray-l)';el.style.color='var(--gray)';});
+recalc();
+</script>
+</body>
+</html>
